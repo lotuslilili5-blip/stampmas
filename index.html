@@ -41,7 +41,8 @@
       <span class="badge" id="b5">🏅 5-stamp badge</span>
       <span class="badge" id="b10">🌟 Rare full card</span>
     </div>
-    <button class="share" id="share">Copy my progress to share</button>
+    <button class="share" id="share" aria-live="polite">Copy my progress to share</button>
+    <p class="sub" style="margin:14px 0 0;font-size:13px">Miss a day? Your streak resets, but your stamps stay.<br>The rare card needs 10 stamps total — no streak required, so you can finish any time through Christmas.</p>
   </div>
   <p class="sub" style="margin-top:20px;font-size:13px">No account. Your stamps live in this browser.</p>
 </main>
@@ -77,10 +78,20 @@ document.getElementById('checkin').onclick=()=>{
     CHEERS[Math.floor(Math.random()*CHEERS.length)];
 };
 document.getElementById('share').onclick=async()=>{
-  const days=load();
+  const days=load(),btn=document.getElementById('share'),msg=document.getElementById('msg');
   const text=`🎄 Stampmas: ${days.length}/10 stamps, ${streak(days)}-day streak. ${'✦'.repeat(Math.min(days.length,10))}${'○'.repeat(Math.max(0,10-days.length))}`;
-  try{await navigator.clipboard.writeText(text);document.getElementById('msg').textContent='Copied — paste it anywhere to share.'}
-  catch(e){document.getElementById('msg').textContent=text}
+  let copied=false;
+  try{await navigator.clipboard.writeText(text);copied=true}
+  catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{copied=document.execCommand('copy')}catch(e2){}
+    ta.remove();
+  }
+  btn.textContent=copied?'Copied ✓ — paste it anywhere':'Copy failed — your progress is below';
+  msg.textContent=copied?'Copied ✓ — paste it anywhere to share.':text;
+  setTimeout(()=>{btn.textContent='Copy my progress to share'},3000);
 };
 render();
 </script>
